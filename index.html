@@ -40,8 +40,10 @@ button{cursor:pointer}
 .tbtn b{font-size:18px;line-height:1}
 .tbtn:disabled{opacity:.38;cursor:default}
 .menu{position:relative}
-.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:40;min-width:200px;display:flex;flex-direction:column}
-.menu-pop button{border:0;background:none;text-align:left;padding:11px 12px;border-radius:8px}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:40;min-width:200px;width:max-content;max-width:min(400px,calc(100vw - 20px));display:flex;flex-direction:column}
+.menu-pop button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;line-height:1.4}
+.menu-pop button small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.menu-pop hr{border:0;border-top:1px solid var(--line);margin:4px 8px}
 .menu-pop button:hover{background:var(--panel2)}
 .work{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
 .panel{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 16px 28px}
@@ -168,6 +170,7 @@ input:disabled,select:disabled{opacity:.55}
 .ptable input{min-height:34px;font-size:14px;width:100%;min-width:110px}
 .ptable code{font-weight:700;font-family:inherit;color:var(--pri);font-size:16px}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast{white-space:pre-line}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:4px;text-align:left;width:max-content}
 .toast.act span{min-width:0}
@@ -218,9 +221,12 @@ input:disabled,select:disabled{opacity:.55}
     <button class="tbtn" id="bRedo" title="やり直し（Ctrl+Y）"><b>↷</b><span>やり直し</span></button>
     <div class="menu"><button class="tbtn" id="bFile" aria-haspopup="true" aria-expanded="false">ファイル ▾</button>
       <div class="menu-pop" id="fileMenu" hidden>
-        <button id="bSave">保存する（.json）</button>
+        <button id="bSave">保存する（.json）<small>あとで、続きから作れます</small></button>
+        <button id="bSaveGlb">ARで見られるように保存する（.glb）<small>組み立てた作品を、実物大の3Dモデルにします</small></button>
+        <button id="bSaveStl">3Dプリンタで印刷できるように保存する（.stl）<small>組み立てた作品の形。大きさ（縮尺）を選べます</small></button>
+        <button id="bSaveSvg">レーザー加工機で切れるように保存する（.svg）<small>材料取り図の形。赤い線を切ります（削除した部品もふくむ）</small></button>
+        <hr>
         <button id="bOpen">保存したファイルを開く</button>
-        <button id="bSaveGlb">3Dモデルで書き出す（.glb）</button>
         <button id="bNew">新しく始める</button>
       </div>
     </div>
@@ -514,6 +520,13 @@ input:disabled,select:disabled{opacity:.55}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mdText"><p id="mdText"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mdNo">やめる</button><button class="btn pri" id="mdYes">OK</button></div></div></div>
+<div class="modal" id="stlModal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="stlTitle">
+  <h3 id="stlTitle" style="margin:0 0 6px;font-size:17px;line-height:1.4">3Dプリンタで印刷できるように保存する（.stl）</h3>
+  <p class="hint">組み立てた作品の形を保存します（削除した部品は入りません）。3Dプリンタに入る大きさになるように、縮尺を選んでください。</p>
+  <label class="fld"><span>大きさ（縮尺）</span><select id="stlScale"></select></label>
+  <div class="result mt" id="stlInfo"></div>
+  <div class="row mt" style="justify-content:flex-end"><button class="btn" id="stlNo">やめる</button><button class="btn pri" id="stlYes">保存する</button></div>
+</div></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <script>
 {
@@ -1304,7 +1317,7 @@ function snapDelta(p,box,delta,mask,pos0){let d=delta.slice();const snapped=[fal
       for(const o of cand)for(const e of[mn,mx]){const dd=o-e;if(Math.abs(dd)<th&&(best==null||Math.abs(dd)<Math.abs(best)))best=dd;}
       if(best!=null){d[i]=base[i]+best;snapped[i]=true;}}}
   return{d,snapped};}
-document.addEventListener('keydown',e=>{const t=(e.target.tagName||'').toLowerCase();if(t==='input'||t==='select'||t==='textarea')return;if(!$('#modal').hidden)return;
+document.addEventListener('keydown',e=>{const t=(e.target.tagName||'').toLowerCase();if(t==='input'||t==='select'||t==='textarea')return;if(!$('#modal').hidden||!$('#stlModal').hidden)return;
   const k=e.key,mod=e.ctrlKey||e.metaKey;
   if(mod&&k.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if(mod&&k.toLowerCase()==='y'){e.preventDefault();redo();return;}
@@ -1904,24 +1917,28 @@ let dl=null,dlTried=null;
 function getDl(){if(dl)return Promise.resolve(dl);if(!dlTried){dlTried=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads');}catch(e){dl=null;}return dl;})();}return dlTried;}
 getDl();
 function fileBase(){return(model.meta.title||'板材設計').replace(/[\\/:*?"<>|]/g,'_').slice(0,40);}
-async function saveFile(name,data){if(!dl&&window.claude&&typeof window.claude.use==='function'){try{dl=(await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]))||null;}catch(e){dl=null;}}if(dl){try{await dl.save({filename:name,data});toast('保存しました：'+name);return;}catch(err){const c=err&&err.code;if(c==='declined'){toast('保存をやめました');return;}if(c==='rate_limited'){toast('少し待ってから、もう一度押してください');return;}if(c==='host_unavailable'){toast('この画面では保存できません。パソコンのブラウザで開いてください');return;}}}
-  try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('保存しました：'+name);}
+async function saveFile(name,data,note){const okMsg='保存しました：'+name+(note?'\n'+note:'');if(!dl&&window.claude&&typeof window.claude.use==='function'){try{dl=(await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]))||null;}catch(e){dl=null;}}if(dl){try{await dl.save({filename:name,data});toast(okMsg);return;}catch(err){const c=err&&err.code;if(c==='declined'){toast('保存をやめました');return;}if(c==='rate_limited'){toast('少し待ってから、もう一度押してください');return;}if(c==='host_unavailable'){toast('この画面では保存できません。パソコンのブラウザで開いてください');return;}}}
+  try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(okMsg);}
   catch(e){toast('この画面では保存できませんでした');}}
-/* ================= .glb（3Dモデル）で保存 ================= */
+/* ================= 書き出し用の形（.glb・.stl） ================= */
+// 板の形を、組み立てた位置（世界の座標、mm）の三角形にする。
+// 三角形の向き（表と裏）は、面の法線（外向き）にそろえる（3Dプリンタのソフトは、この向きで中と外を見分ける）。
+function partWorldMesh(p){const S=solidOf(p.poly,p.T,p.prof,p.holes),R=rotOf(p),c=pivot(p),n=S.pos.length/3,W=[],N=[],idx=[];
+  for(let i=0;i<n;i++){W.push(toWorld(p,[S.pos[3*i],S.pos[3*i+1],S.pos[3*i+2]],R,c));N.push(V.norm(R3.mv(R,[S.nor[3*i],S.nor[3*i+1],S.nor[3*i+2]])));}
+  for(let k=0;k<S.idx.length;k+=3){const a=S.idx[k];let b=S.idx[k+1],d=S.idx[k+2];const g=V.cross(V.sub(W[b],W[a]),V.sub(W[d],W[a]));if(V.len(g)<1e-12)continue;
+    if(V.dot(g,V.add(V.add(N[a],N[b]),N[d]))<0){const t=b;b=d;d=t;}idx.push(a,b,d);}
+  return{W,N,idx};}
+/* ================= .glb（ARで見る）で保存 ================= */
 // 組み立てた作品を、glTF 2.0（.glb）の3Dモデルとして書き出す。穴や角・丸みの加工もそのまま形になる。
-// 単位はmm→m（1/1000）、向きはアプリのZ上から、3DソフトでふつうのY上へ直す。
+// 単位はmm→m（1/1000）、向きはアプリのZ上から、glTFの決まりのY上へ直す。
+// ARで床（マーカー）の上にのるように、作品のいちばん下を高さ0、横と奥行きはまん中を0にする。
 function buildGLBBlob(){
   const parts=liveParts();if(!parts.length)return null;
-  const C=sceneBox(parts),ctr=[(C.mn[0]+C.mx[0])/2,(C.mn[1]+C.mx[1])/2,(C.mn[2]+C.mx[2])/2],SC=0.001;
-  const meshes=[];
-  for(const p of parts){const S=solidOf(p.poly,p.T,p.prof,p.holes),R=rotOf(p),c=pivot(p),nv=S.pos.length/3;
-    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3);
-    for(let i=0;i<nv;i++){const w=toWorld(p,[S.pos[i*3],S.pos[i*3+1],S.pos[i*3+2]],R,c),
-      x=(w[0]-ctr[0])*SC,y=(w[1]-ctr[1])*SC,z=(w[2]-ctr[2])*SC;
-      pos[i*3]=x;pos[i*3+1]=z;pos[i*3+2]=-y;
-      const n=R3.mv(R,[S.nor[i*3],S.nor[i*3+1],S.nor[i*3+2]]);let nx=n[0],ny=n[2],nz=-n[1];const nl=Math.hypot(nx,ny,nz)||1;
-      nor[i*3]=nx/nl;nor[i*3+1]=ny/nl;nor[i*3+2]=nz/nl;}
-    const col=kindOf(p).color;meshes.push({pos,nor,idx:new Uint32Array(S.idx),color:col,name:pname(p)});}
+  const C=sceneBox(parts),ctr=[(C.mn[0]+C.mx[0])/2,(C.mn[1]+C.mx[1])/2,C.mn[2]],SC=0.001,lin=v=>Math.pow(v,2.2),meshes=[];
+  for(const p of parts){const g=partWorldMesh(p),nv=g.W.length,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3);
+    for(let i=0;i<nv;i++){const w=g.W[i],n=g.N[i];pos[i*3]=(w[0]-ctr[0])*SC;pos[i*3+1]=(w[2]-ctr[2])*SC;pos[i*3+2]=-(w[1]-ctr[1])*SC;nor[i*3]=n[0];nor[i*3+1]=n[2];nor[i*3+2]=-n[1];}
+    // glTFの色は「リニア」の値で書く（画面の色の値のままだと、ARで白っぽく見える）
+    const k=kindOf(p);meshes.push({pos,nor,idx:new Uint32Array(g.idx),color:k.color.map(lin),metal:k===KIND.metal,name:pname(p)});}
   return glbFromMeshes(meshes);
 }
 function glbFromMeshes(meshes){
@@ -1936,7 +1953,7 @@ function glbFromMeshes(meshes){
     accessors.push({bufferView:pv,componentType:5126,count:m.pos.length/3,type:'VEC3',min:mn,max:mx});
     accessors.push({bufferView:nvw,componentType:5126,count:m.nor.length/3,type:'VEC3'});
     accessors.push({bufferView:iv,componentType:5125,count:m.idx.length,type:'SCALAR'});
-    materials.push({name:'色'+(mi+1),pbrMetallicRoughness:{baseColorFactor:[m.color[0],m.color[1],m.color[2],1],metallicFactor:0,roughnessFactor:0.72},doubleSided:true});
+    materials.push({name:'色'+(mi+1),pbrMetallicRoughness:{baseColorFactor:[m.color[0],m.color[1],m.color[2],1],metallicFactor:m.metal?0.6:0,roughnessFactor:m.metal?0.4:0.72},doubleSided:true});
     gmeshes.push({name:m.name||('部品'+(mi+1)),primitives:[{attributes:{POSITION:ai,NORMAL:ai+1},indices:ai+2,material:mi}]});
     nodes.push({mesh:mi,name:m.name||('部品'+(mi+1))});});
   align();const binLen=off,bin=new Uint8Array(binLen);
@@ -1950,6 +1967,68 @@ function glbFromMeshes(meshes){
   const o=20+jb.length;dv.setUint32(o,binLen,true);dv.setUint32(o+4,0x004E4942,true);u8.set(bin,o+8);
   return new Blob([buf],{type:'model/gltf-binary'});
 }
+/* ================= .stl（3Dプリンタ）で保存 ================= */
+// 組み立てた作品の形を、バイナリのSTLにする。単位はmm、Zが上。いちばん下を高さ0、横と奥行きはまん中を0にする。
+// 3Dプリンタに入るように、縮尺（1:2 なら半分の大きさ）を選べる。
+const STL_DENS=[1,2,3,4,5,10,20],PRINT_MAX=150,PRINT_MIN_T=1;
+function buildSTLBlob(parts,den){parts=parts||liveParts();den=den||1;if(!parts.length)return null;const C=sceneBox(parts),o=[(C.mn[0]+C.mx[0])/2,(C.mn[1]+C.mx[1])/2,C.mn[2]],s=1/den,tris=[];
+  for(const p of parts){const g=partWorldMesh(p),P=g.W.map(w=>[(w[0]-o[0])*s,(w[1]-o[1])*s,(w[2]-o[2])*s]);for(let k=0;k<g.idx.length;k+=3)tris.push([P[g.idx[k]],P[g.idx[k+1]],P[g.idx[k+2]]]);}
+  const buf=new ArrayBuffer(84+50*tris.length),dv=new DataView(buf),hd='sekkei-meijin binary STL, unit: mm, scale 1:'+den;for(let i=0;i<hd.length&&i<80;i++)dv.setUint8(i,hd.charCodeAt(i));dv.setUint32(80,tris.length,true);
+  let q=84;for(const t of tris){const n=V.norm(V.cross(V.sub(t[1],t[0]),V.sub(t[2],t[0])));for(const v of[n,t[0],t[1],t[2]])for(let k=0;k<3;k++){dv.setFloat32(q,v[k],true);q+=4;}dv.setUint16(q,0,true);q+=2;}
+  return new Blob([buf],{type:'model/stl'});}
+function stlStats(parts){const b=sceneBox(parts);return{dim:[0,1,2].map(i=>b.mx[i]-b.mn[i]),minT:Math.min(...parts.map(p=>p.T))};}
+// はじめに選ぶ縮尺：3Dプリンタに入って（目安15 cm）、板の厚さが1 mm以上になる、いちばん大きい縮尺
+function stlDefault(st){let fit=null;for(const d of STL_DENS){const ok=Math.max(...st.dim)/d<=PRINT_MAX+1e-9;if(ok&&st.minT/d>=PRINT_MIN_T-1e-9)return d;if(ok&&fit==null)fit=d;}return fit||STL_DENS[STL_DENS.length-1];}
+function stlInfoHtml(st,d){const D=st.dim.map(v=>v/d),t=st.minT/d;
+  return'<div>できあがりの大きさ：<b>'+D.map(fmt).join(' × ')+' mm</b>（横 × 奥行き × 高さ）</div><div>板のいちばんうすい所：<b>'+fmt(t)+' mm</b></div>'+
+    (Math.max(...D)>PRINT_MAX+1e-9?'<p class="warn">多くの3Dプリンタに入る大きさ（目安 '+PRINT_MAX/10+' cm）より大きいです。縮尺を小さくしてください。</p>':'')+
+    (t<PRINT_MIN_T-1e-9?'<p class="warn">うすい所が'+PRINT_MIN_T+' mmより細いので、うまく印刷できないことがあります。</p>':'');}
+let stlDone=null;
+async function exportSTL(){const parts=liveParts();if(!parts.length){toast('板がありません。板を作ってから保存してください');return;}
+  const st=stlStats(parts),sc=$('#stlScale');sc.innerHTML=STL_DENS.map(d=>'<option value="'+d+'">'+(d===1?'1:1（実物大）':'1:'+d)+'</option>').join('');sc.value=String(stlDefault(st));
+  const upd=()=>{$('#stlInfo').innerHTML=stlInfoHtml(st,+sc.value);};upd();sc.onchange=upd;
+  const ok=await new Promise(res=>{$('#stlModal').hidden=false;sc.focus();stlDone=v=>{$('#stlModal').hidden=true;stlDone=null;res(v);};});
+  if(!ok)return;const d=+sc.value,blob=buildSTLBlob(parts,d);if(!blob){toast('書き出せませんでした');return;}saveFile(fileBase()+(d>1?'_1-'+d:'')+'.stl',blob,'縮尺 '+(d>1?'1:'+d:'1:1（実物大）')+'、単位 mm');}
+$('#stlYes').addEventListener('click',()=>{if(stlDone)stlDone(true);});
+$('#stlNo').addEventListener('click',()=>{if(stlDone)stlDone(false);});
+$('#stlModal').addEventListener('click',e=>{if(e.target===e.currentTarget&&stlDone)stlDone(false);});
+$('#stlModal').addEventListener('keydown',e=>{if(e.key==='Escape'&&stlDone){e.preventDefault();stlDone(false);}});
+/* ================= .svg（レーザー加工機）で保存 ================= */
+// 材料取り図をもとに、板材ごとの部品の外形を、実際の大きさ（1単位＝1 mm）の線にする。削除した部品もふくめる。
+//   赤 #FF0000 … 切る線（部品の外形と、通し穴）。となりの部品と重なる線は1本にまとめる（同じ所を2回切らない）
+//   灰色 #999999 … 切らない線（板材の外形と止まり穴の位置。位置を合わせるための線）
+// 板材は、材料取り図と同じ向き（長さ方向が横、原点が左下）で、上から順にならべる。
+// 線が1本につながるところは、1つの線（パス）にまとめる
+function chainSegs(segs){const key=(x,y)=>Math.round(x*100)+','+Math.round(y*100),map=new Map(),used=new Array(segs.length).fill(false),out=[];
+  segs.forEach((s,i)=>{for(const k of[key(s[0],s[1]),key(s[2],s[3])]){if(!map.has(k))map.set(k,[]);map.get(k).push(i);}});
+  for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=true;const pts=[[segs[i][0],segs[i][1]],[segs[i][2],segs[i][3]]];
+    for(const atEnd of[true,false])for(;;){const e=atEnd?pts[pts.length-1]:pts[0],ke=key(e[0],e[1]),j=(map.get(ke)||[]).find(j=>!used[j]);if(j==null)break;used[j]=true;
+      const s=segs[j],nx=key(s[0],s[1])===ke?[s[2],s[3]]:[s[0],s[1]];if(atEnd)pts.push(nx);else pts.unshift(nx);}
+    out.push(pts);}
+  return out;}
+function laserHole(h,X,Y,f,attr){const r=h.d/2;if(!(h.len>0))return'<circle cx="'+f(X(h.x))+'" cy="'+f(Y(h.y))+'" r="'+f(r)+'" '+attr+'/>';
+  const a=(h.ang||0)*DEG,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],L2=h.len/2,pt=(su,sv)=>f(X(h.x+u[0]*L2*su+v[0]*r*sv))+' '+f(Y(h.y+u[1]*L2*su+v[1]*r*sv)),R=f(r)+' '+f(r)+' 0 0 0 ';
+  return'<path d="M'+pt(1,1)+'L'+pt(-1,1)+'A'+R+pt(-1,-1)+'L'+pt(1,-1)+'A'+R+pt(1,1)+'Z" '+attr+'/>';}
+function buildLaserSVG(){const mats=model.materials.slice().sort((a,b)=>a.no-b.no);if(!mats.length)return null;
+  const M=5,GAP=10,f=v=>String(Math.round(v*1000)/1000),CUT='fill="none" stroke="#FF0000" stroke-width="0.1"',REF='fill="none" stroke="#999999" stroke-width="0.1"',
+    Wd=Math.max(...mats.map(m=>m.L))+2*M,cut=[],ref=[];let y=M,nCut=0,nDel=0;
+  for(const m of mats){const parts=model.parts.filter(p=>p.matId===m.id),X=x=>M+x,Y=v=>y+(m.W-v),segs=[],kind=(KIND[m.kind]||KIND.wood).name;
+    for(const p of parts){const P=p.poly;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];segs.push([X(a[0]),Y(a[1]),X(b[0]),Y(b[1])]);}if(p.deleted)nDel++;else nCut++;}
+    let d='';for(const pl of chainSegs(mergeSegs(segs,[]).vis)){const n=pl.length,cl=n>3&&Math.hypot(pl[0][0]-pl[n-1][0],pl[0][1]-pl[n-1][1])<0.01,q=cl?pl.slice(0,-1):pl;d+='M'+q.map(v=>f(v[0])+' '+f(v[1])).join('L')+(cl?'Z':'');}
+    let hc='',hr='';for(const p of parts)for(const h of p.holes||[]){if(h.dep>0)hr+=laserHole(h,X,Y,f,REF);else hc+=laserHole(h,X,Y,f,CUT);}
+    const used=parts.filter(p=>!p.deleted).map(p=>p.code),del=parts.filter(p=>p.deleted).map(p=>p.code),
+      title='板材'+m.no+'（'+kind+'）'+fmt(m.L)+'×'+fmt(m.W)+'×'+fmt(m.T)+' mm　部品 '+(used.join('・')||'なし')+(del.length?'　削除した部品 '+del.join('・'):'');
+    // 穴を先に切ってから外形を切る（先に外形を切ると、部品が動いて穴の位置がずれることがある）
+    cut.push('<g id="cut-'+m.no+'"><title>'+esc(title)+'</title>'+hc+(d?'<path d="'+d+'" '+CUT+'/>':'')+'</g>');
+    ref.push('<g id="ref-'+m.no+'"><title>'+esc(title)+'</title><rect x="'+f(X(0))+'" y="'+f(y)+'" width="'+f(m.L)+'" height="'+f(m.W)+'" '+REF+'/>'+hr+'</g>');
+    y+=m.W+GAP;}
+  const H=y-GAP+M,name=model.meta.title?'「'+model.meta.title+'」':'';
+  const svg='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+f(Wd)+'mm" height="'+f(H)+'mm" viewBox="0 0 '+f(Wd)+' '+f(H)+'">\n'+
+    '<title>'+esc(name+'レーザー加工用（材料取り図より）')+'</title>\n<desc>'+esc('設計名人で作成。単位 mm（1単位＝1 mm）。赤 #FF0000＝切る線（部品の外形・通し穴）。灰色 #999999＝切らない線（板材の外形・止まり穴の位置。位置合わせ用）。削除した部品もふくむ。角度・面取り・丸みの加工は、外形の線だけで表している。')+'</desc>\n'+
+    '<g id="ref" inkscape:groupmode="layer" inkscape:label="切らない線（灰色・位置合わせ用）">'+ref.join('')+'</g>\n'+
+    '<g id="cut" inkscape:groupmode="layer" inkscape:label="切る線（赤）">'+cut.join('')+'</g>\n</svg>\n';
+  return{svg,w:Wd,h:H,parts:nCut,del:nDel};}
+function exportSVG(){const r=buildLaserSVG();if(!r){toast('板材がありません。板を作ってから保存してください');return;}saveFile(fileBase()+'_レーザー加工.svg',r.svg,'赤い線＝切る線、灰色の線＝切らない線（位置合わせ用）');}
 function exportGLB(){const parts=liveParts();if(!parts.length){toast('板がありません。板を作ってから保存してください');return;}
   const blob=buildGLBBlob();if(!blob){toast('書き出せませんでした');return;}saveFile(fileBase()+'.glb',blob);}
 const fileMenu=$('#fileMenu');
@@ -1958,6 +2037,8 @@ document.addEventListener('click',e=>{if(!fileMenu.hidden&&!e.target.closest('.m
 $('#bSave').addEventListener('click',()=>{fileMenu.hidden=true;saveFile(fileBase()+'.json',JSON.stringify(model));});
 $('#bOpen').addEventListener('click',()=>{fileMenu.hidden=true;$('#fileIn').click();});
 $('#bSaveGlb').addEventListener('click',()=>{fileMenu.hidden=true;exportGLB();});
+$('#bSaveStl').addEventListener('click',()=>{fileMenu.hidden=true;exportSTL();});
+$('#bSaveSvg').addEventListener('click',()=>{fileMenu.hidden=true;exportSVG();});
 $('#fileIn').addEventListener('change',()=>{const f=$('#fileIn').files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const m=sanitize(JSON.parse(String(r.result)));if(!m)throw new Error('bad');beginChange();model=m;sel=null;ui.cut.target=null;afterReplace();fitAll();toast('読み込みました：'+f.name);}catch(e){toast('このファイルは読み込めませんでした');}$('#fileIn').value='';};r.readAsText(f);});
 $('#bNew').addEventListener('click',async()=>{fileMenu.hidden=true;if(!await confirmBox('いまの作品を消して、新しく始めますか？（「元に戻す」で戻せます）'))return;beginChange();model=newModel();sel=null;ui.cut.target=null;ui.sheet.show={};afterReplace();setMode('create');fitAll();});
@@ -1976,7 +2057,7 @@ ro.observe($('#stage'));ro.observe($('#panel'));
 new MutationObserver(()=>requestRender()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>requestRender());}catch(e){}
 boot();
-window.__cad={get model(){return model;},set model(m){model=m;},buildGLBBlob,vc:VC,vcDir,buildViewCube,holeErr,triHoles,restoreParts,restorePos,overlapsAt,setDelHover,slantPlanes,faceSnap,snapDelta,pxPerMm,endChange,beginChange,buildDrawing,drawGeom,solidOf,profArr,ui,cam,get sel(){return sel;},select,setMode,createBoards,doCut,setCutTarget,standFace,flipPart,deletePart,cutCompute,project,pickPart,screenRay,aabb,fitAll,setView,eulerOf,rotZYX,buildSheet,requestRender,undo,redo,
+window.__cad={get model(){return model;},set model(m){model=m;},buildGLBBlob,buildSTLBlob,buildLaserSVG,partWorldMesh,stlStats,stlDefault,exportSTL,vc:VC,vcDir,buildViewCube,holeErr,triHoles,restoreParts,restorePos,overlapsAt,setDelHover,slantPlanes,faceSnap,snapDelta,pxPerMm,endChange,beginChange,buildDrawing,drawGeom,solidOf,profArr,ui,cam,get sel(){return sel;},select,setMode,createBoards,doCut,setCutTarget,standFace,flipPart,deletePart,cutCompute,project,pickPart,screenRay,aabb,fitAll,setView,eulerOf,rotZYX,buildSheet,requestRender,undo,redo,
   gizmo,ringPts,get mats(){return mats;}};
 }
 </script>
