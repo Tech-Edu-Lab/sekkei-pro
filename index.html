@@ -56,6 +56,10 @@ input[type=number],input[type=text],select{width:100%;min-height:42px;border:1px
 input[type=number]{text-align:right}
 input:disabled,select:disabled{opacity:.55}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 3つならびの数の欄はせまいので、上下の矢印をなくし、すき間を小さくして数を広く見せる（長い数は fitNum で文字を小さくする） */
+.g3 input[type=number]{padding-left:6px;padding-right:6px;-moz-appearance:textfield;appearance:textfield}
+.g3 input[type=number]::-webkit-inner-spin-button,.g3 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.g3 .unit{gap:4px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mt{margin-top:12px}
@@ -143,23 +147,13 @@ input:disabled,select:disabled{opacity:.55}
 .lbl.cp{background:var(--panel);color:var(--cut);border-color:var(--cut);font-weight:700;z-index:4}
 .lbl.co{background:var(--ink);color:var(--panel);border-color:var(--ink);font-size:11px;z-index:4}
 .lbl.gh{background:#fff3b0;color:#4a3a00;border-color:#d9b400}
+.lbl.tref{background:var(--dim);color:var(--panel);border-color:var(--dim);font-weight:700;font-size:13px;z-index:4}
 .lbl.snap{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
 .fbtn{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:var(--pri);color:#fff;font-size:16px;font-weight:700;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;padding:0}
 .fbtn:hover{transform:scale(1.12)}
 .viewbar{position:absolute;left:10px;top:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 20px);z-index:5}
 .viewbar button{min-height:36px;min-width:40px;border:1px solid var(--line);background:var(--chip);color:var(--chip-ink);border-radius:9px;padding:3px 9px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .viewbar button[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
-.info{position:absolute;right:10px;top:120px;background:var(--chip);color:var(--chip-ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;min-width:200px;max-width:260px;z-index:6;font-size:13px}
-.info .ih{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.info .ih b{font-size:20px;color:var(--pri)}
-.info .ih span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.info dl{display:grid;grid-template-columns:auto 1fr;gap:0 10px;margin:0}
-.info dt{color:var(--muted)}
-.info dd{margin:0;text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.info dd small{font-size:12px;font-weight:400;color:var(--muted)}
-.info .ix{font-size:12px;color:var(--muted);margin-top:4px}
-.info .ia{display:flex;gap:6px;margin-top:8px}
-.info .ia .btn{flex:1;min-height:38px;padding:4px 8px;font-size:14px}
 .msg{position:absolute;left:10px;bottom:10px;right:10px;max-width:620px;background:var(--chip);color:var(--chip-ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);z-index:5;pointer-events:none}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:var(--muted)}
 .sheetwrap,.partswrap{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:18px}
@@ -193,9 +187,8 @@ input:disabled,select:disabled{opacity:.55}
 .help{position:absolute;left:10px;top:54px;z-index:8;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;max-width:360px;font-size:13.5px}
 .help h4{margin:0 0 6px;font-size:14px}
 .help ul{margin:0 0 8px;padding-left:18px}
-@media (max-width:1000px){.info{min-width:150px;max-width:200px;padding:8px 10px;font-size:12px}.info dd{font-size:15px}.info .ih b{font-size:17px}.info .ix{display:none}.info .ia .btn{min-height:34px;font-size:13px}
-.work{grid-template-columns:292px minmax(0,1fr)}.modes button{padding:5px 9px 5px 6px}.tbtn span{display:none}}
-@media (max-width:700px){body{overflow:auto}.app{height:auto;min-height:100vh}.work{display:flex;flex-direction:column}.stage{order:1;height:60vh;min-height:330px}.panel{order:2;border-right:0;border-top:1px solid var(--line)}.brand span{font-size:16px}.modes{order:3;width:100%}.modes button{flex:1 1 30%;justify-content:center}.info{top:auto;bottom:58px;right:8px;min-width:170px}.msg{font-size:13px}body[data-mode=cut] .info{display:none}}
+@media (max-width:1000px){.work{grid-template-columns:292px minmax(0,1fr)}.modes button{padding:5px 9px 5px 6px}.tbtn span{display:none}}
+@media (max-width:700px){body{overflow:auto}.app{height:auto;min-height:100vh}.work{display:flex;flex-direction:column}.stage{order:1;height:60vh;min-height:330px}.panel{order:2;border-right:0;border-top:1px solid var(--line)}.brand span{font-size:16px}.modes{order:3;width:100%}.modes button{flex:1 1 30%;justify-content:center}.msg{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 @media print{@page{size:A4 landscape;margin:8mm}html,body{height:auto;overflow:visible;background:#fff}.top,.panel,.toast,.view3d,.help,.modal{display:none!important}.app,.work{display:block;height:auto}.stage{position:static;height:auto}.sheetwrap,.partswrap{position:static;padding:0;overflow:visible;background:#fff}.paper{box-shadow:none;padding:0;max-width:none}.ptable{font-size:11pt}.ptable button{display:none}#drawPaper{padding:0;min-height:0}#drawPaper svg{width:297mm;height:210mm}}
 
@@ -381,6 +374,7 @@ input:disabled,select:disabled{opacity:.55}
         <div><div class="hint" style="margin:0">幅</div><b id="aW" style="font-size:18px"></b></div>
         <div><div class="hint" style="margin:0">厚さ</div><b id="aT" style="font-size:18px"></b></div>
       </div>
+      <p class="hint" id="aInfo" style="margin:8px 0 0"></p>
     </div>
     <div data-tool="move">
       <h3>位置（板のいちばん左・手前・下の角）</h3>
@@ -388,6 +382,10 @@ input:disabled,select:disabled{opacity:.55}
         <label class="fld"><span style="color:#d6404a;font-weight:700">X</span><input type="number" id="aX" step="1" inputmode="decimal"></label>
         <label class="fld"><span style="color:#2a9a5f;font-weight:700">Y</span><input type="number" id="aY" step="1" inputmode="decimal"></label>
         <label class="fld"><span style="color:#3c60d8;font-weight:700">Z</span><input type="number" id="aZ" step="1" inputmode="decimal"></label>
+      </div>
+      <div class="g2 mt" id="aTopRow" hidden>
+        <label class="fld"><span id="aTopLab">上の辺から下げる</span><span class="unit"><input type="number" id="aTop" step="1" inputmode="decimal"><em>mm</em></span></label>
+        <p class="hint" id="aTopNote" style="margin:20px 0 0"></p>
       </div>
       <div class="g2 mt">
         <label class="fld"><span>動かす刻み</span><select id="aGrid"><option value="1">1 mm</option><option value="5" selected>5 mm</option><option value="10">10 mm</option><option value="0">なし</option></select></label>
@@ -453,7 +451,7 @@ input:disabled,select:disabled{opacity:.55}
   </div>
   <p class="hint mt" id="dKindHint"></p>
   <div class="g2 mt">
-    <label class="fld"><span>尺度</span><select id="dScale"><option value="auto">自動</option><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option></select></label>
+    <label class="fld"><span>尺度</span><select id="dScale"><option value="auto">自動</option><option value="1">1:1</option><option value="1.5">1:1.5</option><option value="2">1:2</option><option value="2.5">1:2.5</option><option value="3">1:3</option><option value="4">1:4</option><option value="5">1:5</option><option value="6">1:6</option><option value="10">1:10</option><option value="15">1:15</option><option value="20">1:20</option><option value="25">1:25</option><option value="30">1:30</option><option value="40">1:40</option><option value="50">1:50</option><option value="60">1:60</option><option value="100">1:100</option></select></label>
     <label class="fld"><span>用紙</span><select id="dPaper"><option value="A4">A4（横）</option><option value="A3">A3（横）</option></select></label>
   </div>
   <label class="fld mt" data-dk="ortho"><span>図と図の間隔（平面図と正面図、正面図と右側面図）</span><select id="dGap"><option value="10">10 mm（せまい）</option><option value="15" selected>15 mm（ふつう）</option><option value="20">20 mm</option><option value="25">25 mm</option><option value="30">30 mm（広い）</option></select></label>
@@ -489,7 +487,6 @@ input:disabled,select:disabled{opacity:.55}
     <div class="viewbar" role="toolbar" aria-label="視点">
       <button data-view="fit" title="全体が見えるようにする">全体</button>
       <button data-view="iso" title="ななめから見る（等角）">等角</button>
-      <button id="bOrtho" aria-pressed="false" title="遠近感をなくす（平行投影）">平行</button>
       <button id="bHelp" aria-expanded="false" title="操作のしかた">？</button>
     </div>
     <div class="help" id="help" hidden>
@@ -501,12 +498,6 @@ input:disabled,select:disabled{opacity:.55}
       <ul><li>1本指：視点を回す・板を動かす</li><li>2本指：拡大・縮小、平行移動</li></ul>
       <h4>組み立て</h4>
       <ul><li>板をドラッグ：床の上で動かす</li><li>Shift（またはAlt）＋板をドラッグ：上下に動かす</li><li>矢印の部分をドラッグ：その向きだけ動かす</li><li>矢印キー：刻みずつ動かす／PageUp・PageDown：上下</li><li>Delete：削除　Ctrl＋Z：元に戻す</li></ul>
-    </div>
-    <div class="info" id="info" hidden>
-      <div class="ih"><b id="iCode"></b><span id="iLabel"></span></div>
-      <dl><dt>長さ</dt><dd id="iL"></dd><dt>幅</dt><dd id="iW"></dd><dt>厚さ</dt><dd id="iT"></dd></dl>
-      <div class="ix" id="iX"></div>
-      <div class="ia"><button class="btn cut" id="iCut">切断</button><button class="btn" id="iDel">削除</button></div>
     </div>
     <div class="msg" id="msg"></div>
     <div class="nogl" id="nogl" hidden><p>このブラウザでは3D表示（WebGL）が使えません。<br>材料取り図と部品表は使えます。</p></div>
@@ -535,7 +526,14 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const fmt=v=>{if(!Number.isFinite(v))return'-';const r=Math.round(v*10)/10;return Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):r.toFixed(1);};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numIn=(id,def)=>{const v=parseFloat(document.getElementById(id).value);return Number.isFinite(v)?v:def;};
-const setIn=(id,v,force)=>{const el=document.getElementById(id);if(!el)return;if(!force&&document.activeElement===el)return;el.value=(typeof v==='number')?fmt(v):v;};
+const setIn=(id,v,force)=>{const el=document.getElementById(id);if(!el)return;if(!force&&document.activeElement===el)return;el.value=(typeof v==='number')?fmt(v):v;fitNum(el);};
+// 数の欄に入りきらないときは、入るところまで文字を小さくする（いちばん小さくて11px）
+const fitCtx=document.createElement('canvas').getContext('2d');
+function fitNum(el){if(!el||el.type!=='number')return;el.style.fontSize='';const w0=el.clientWidth;if(!w0)return;const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),
+  spin=el.closest('.g3')?0:18,avail=w0-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-spin-2;fitCtx.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+  const w=fitCtx.measureText(el.value||'').width;if(avail>0&&w>avail)el.style.fontSize=Math.max(11,Math.floor(fs*avail/w*10)/10)+'px';}
+const fitAllNums=()=>{for(const el of document.querySelectorAll('input[type=number]'))fitNum(el);};
+document.addEventListener('input',e=>{if(e.target&&e.target.type==='number')fitNum(e.target);});
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
 
@@ -869,7 +867,7 @@ if(gl){try{initGL();}catch(e){console.error(e);gl=null;}}
 if(!gl)$('#nogl').hidden=false;
 
 /* ================= カメラ ================= */
-const cam={target:[0,0,0],dist:1900,theta:-52*DEG,phi:30*DEG,fov:34*DEG,ortho:false};
+const cam={target:[0,0,0],dist:1900,theta:-52*DEG,phi:30*DEG,fov:34*DEG,ortho:true}; // いつも平行投影（遠近感なし）で表示する
 const vs={w:1,h:1,dpr:1};let mats=null;
 function camEye(){const cp=Math.cos(cam.phi);return[cam.target[0]+cam.dist*cp*Math.cos(cam.theta),cam.target[1]+cam.dist*cp*Math.sin(cam.theta),cam.target[2]+cam.dist*Math.sin(cam.phi)];}
 function updateCam(){const w=vs.w,h=vs.h,eye=camEye(),view=M4.look(eye,cam.target,[0,0,1]),far=cam.dist*30+30000;let proj;
@@ -892,7 +890,7 @@ function stepTween(now){if(!tw)return false;let k=clamp((now-tw.t0)/tw.dur,0,1);
   if(k>=1)tw=null;return true;}
 function fitBox(box,theta,phi,margin){const c=V.mul(V.add(box.mn,box.mx),0.5),cp=Math.cos(phi),back=[cp*Math.cos(theta),cp*Math.sin(theta),Math.sin(phi)],right=V.norm(V.cross([0,0,1],back)),up=V.cross(back,right);
   let hw=0,hh=0,hd=0;for(let i=0;i<8;i++){const k=[i&1?box.mx[0]:box.mn[0],i&2?box.mx[1]:box.mn[1],i&4?box.mx[2]:box.mn[2]],d=V.sub(k,c);hw=Math.max(hw,Math.abs(V.dot(d,right)));hh=Math.max(hh,Math.abs(V.dot(d,up)));hd=Math.max(hd,Math.abs(V.dot(d,back)));}
-  const t=Math.tan(cam.fov/2),asp=Math.max(0.3,vs.w/vs.h);return{target:c,dist:Math.max(150,Math.max(hh/t,hw/(t*asp))*(margin||1.3)+hd)};}
+  const t=Math.tan(cam.fov/2),asp=Math.max(0.3,vs.w/vs.h);return{target:c,dist:Math.max(150,Math.max(hh/t,hw/(t*asp))*(margin||1.3)+(cam.ortho?0:hd))};}
 function fitAll(){const list=liveParts();let box;if(!list.length)box={mn:[-650,-250,0],mx:[650,250,60]};else box=sceneBox(list);
   tweenCam(fitBox(box,cam.theta,cam.phi,1.3));}
 function setView(v){const P={iso:[-45,35.26],front:[-90,0],top:[-90,89.9],right:[0,0]}[v];if(!P)return;tweenCam({theta:P[0]*DEG,phi:P[1]*DEG});}
@@ -1000,7 +998,7 @@ function render(){if(!gl){updateOverlaysNoGL();return;}
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.disable(gl.DEPTH_TEST);
   if(cut){if(edgeMode)drawEdgeGuides(cut,res,th);else if(holeMode)drawHoleGuides(cut,res,th);else drawCutGuides(cut,res,th);}
-  const sp=getPart(sel);if(sp&&!sp.deleted&&!(preview&&sp===cut)&&!((edgeMode||holeMode)&&sp===cut)&&!(ui.mode==='assemble'&&ui.tool==='stand'))drawDims(sp,th);
+  const sp=getPart(sel);if(sp&&!sp.deleted&&!(preview&&sp===cut)&&!((edgeMode||holeMode)&&sp===cut)&&!(ui.mode==='assemble'&&ui.tool==='stand')){drawDims(sp,th);if(ui.mode==='assemble')drawTopRef(sp,th);}
   LB.flush();
   drawGizmo();
   gl.enable(gl.DEPTH_TEST);
@@ -1080,6 +1078,31 @@ function drawDims(p,th){const R=rotOf(p),c=pivot(p),b=polyBBox(p.poly),ppm=pxPer
   LB.seg(W([xt,yt,0]),W([xo,yt,0]),col);LB.seg(W([xt,yt,p.T]),W([xo,yt,p.T]),col);LB.seg(W([xo,yt,0]),W([xo,yt,p.T]),col);
   Lbl.at('厚さ '+fmt(p.T),W([xo,yt,p.T/2]),'dim',0,0);
   for(const e of slantEdges(p.poly)){const m=[(e.p[0]+e.q[0])/2,(e.p[1]+e.q[1])/2,zf];Lbl.at('斜め '+fmt(e.len),W(m),'dim');}}
+// となりの板（側板など）の上の辺を基準に、選んだ板の上の辺がどれだけ下にあるか
+// 基準にする板：選んだ板のすぐ横（40 mm 以内）にあって、選んだ板の上の辺の高さまである、上の辺が同じか高い板。
+// 同じ高さの同じくらいの板どうし（ならべた板など）は基準にしない。いちばん近い板を使う。
+const TOPREF_REACH=40;
+function topRef(p){const P=aabb(p),ph=P.mx[2]-P.mn[2];let best=null;
+  for(const q of liveParts()){if(q.id===p.id)continue;const Q=aabb(q);
+    if(Q.mx[2]<P.mx[2]-0.01||Q.mn[2]>=P.mx[2]-0.01)continue;
+    if(Q.mx[2]-P.mx[2]<0.01&&Q.mx[2]-Q.mn[2]<=ph+0.5)continue;
+    const gx=Math.max(Q.mn[0]-P.mx[0],P.mn[0]-Q.mx[0],0),gy=Math.max(Q.mn[1]-P.mx[1],P.mn[1]-Q.mx[1],0),gap=Math.hypot(gx,gy);if(gap>TOPREF_REACH)continue;
+    if(!best||gap<best.gap-0.01||(Math.abs(gap-best.gap)<=0.01&&Q.mx[2]<best.Q.mx[2]))best={q,Q,gap};}
+  return best?{q:best.q,Q:best.Q,P,d:Math.max(0,best.Q.mx[2]-P.mx[2])}:null;}
+// 寸法線は、選んだ板の長いほうの向きで、基準の板がある側のはしの外にかく
+function drawTopRef(p,th){const r=topRef(p);if(!r)return;const{P,Q}=r,ppm=pxPerMm(p.pos),off=26/ppm,ar=7/ppm,g=2/ppm,col=th.dim;
+  const a=(P.mx[0]-P.mn[0])>=(P.mx[1]-P.mn[1])?0:1,bx=1-a,s=(Q.mn[a]+Q.mx[a])<(P.mn[a]+P.mx[a])?-1:1;
+  const end=s<0?P.mn[a]:P.mx[a],qe=s<0?Q.mn[a]:Q.mx[a],L=(s<0?Math.min(end,qe):Math.max(end,qe))+s*off,cb=(Math.max(P.mn[bx],Q.mn[bx])+Math.min(P.mx[bx],Q.mx[bx]))/2;
+  const pt=(u,z)=>{const v=[0,0,z];v[a]=u;v[bx]=cb;return v;},zt=Q.mx[2],zp=P.mx[2];
+  LB.seg(pt(qe+s*g,zt),pt(L+s*ar,zt),col);LB.seg(pt(end+s*g,zp),pt(L+s*ar,zp),col);
+  if(zt-zp>0.05){LB.seg(pt(L,zt),pt(L,zp),col);const h=Math.min(ar*1.5,(zt-zp)/2.2),w=h*0.37;
+    LB.seg(pt(L,zt),pt(L-w,zt-h),col);LB.seg(pt(L,zt),pt(L+w,zt-h),col);LB.seg(pt(L,zp),pt(L-w,zp+h),col);LB.seg(pt(L,zp),pt(L+w,zp+h),col);}
+  // 文字は、寸法線の外側（基準の板と反対の向き）にずらしておく
+  const m=pt(L,(zt+zp)/2),s0=project(m),s1=project(pt(L+s,(zt+zp)/2));if(!s0)return;let dx=s1?s1[0]-s0[0]:0,dy=s1?s1[1]-s0[1]:0;const dl=Math.hypot(dx,dy);
+  if(dl<1e-6){dx=1;dy=0;}else{dx/=dl;dy/=dl;}const t='上の辺から '+fmt(r.d)+' mm',hw=[...t].reduce((w,ch)=>w+(ch.charCodeAt(0)>255?13:7.5),14)/2,k=hw*Math.abs(dx)+16*Math.abs(dy);
+  // 画面からはみ出すときは、寸法線の内側（反対の向き）に出す
+  let x=s0[0]+dx*k,y=s0[1]+dy*k;if(x-hw<4||x+hw>vs.w-4||y<12||y>vs.h-12){x=s0[0]-dx*k;y=s0[1]-dy*k;}
+  Lbl.add(t,clamp(x,hw+4,Math.max(hw+4,vs.w-hw-4)),clamp(y,12,Math.max(12,vs.h-12)),'tref');}
 function arrowHeadL(at,dir,perp,ar,W,col){const a=at,b1=[at[0]+dir[0]*ar*1.5+perp[0]*ar*0.55,at[1]+dir[1]*ar*1.5+perp[1]*ar*0.55,at[2]],b2=[at[0]+dir[0]*ar*1.5-perp[0]*ar*0.55,at[1]+dir[1]*ar*1.5-perp[1]*ar*0.55,at[2]];LB.seg(W(a),W(b1),col);LB.seg(W(a),W(b2),col);}
 function partChips(){const showAll=ui.showDims;const cut=ui.mode==='cut'?cutPart():null,preview=cut&&ui.cut.res&&!ui.cut.res.err;
   for(const p of liveParts()){if(preview&&p===cut)continue;const isSel=p.id===sel;if(!showAll&&!isSel)continue;if(isSel&&ui.mode!=='cut')continue;
@@ -1301,20 +1324,20 @@ function setMode(m){if(liveKey)liveEnd();const prev=ui.mode;ui.mode=m;document.b
   $('#view3d').hidden=!is3d;$('#sheetView').hidden=m!=='sheet';$('#drawView').hidden=m!=='draw';$('#partsView').hidden=m!=='parts';hover.part=null;setHoverFace(null);
   if(m==='cut'){const p=getPart(sel);if(p&&!p.deleted)setCutTarget(p.id);else{ui.cut.target=null;refreshCut();}}
   if(m==='create')updateAutoPos();if(m==='sheet')renderSheet();if(m==='draw')renderDraw();if(m==='parts')renderParts();
-  refreshUI();requestRender();autosave();}
+  refreshUI();requestRender();autosave();fitAllNums();}
 $$('.modes [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.goto)));
 function refreshUI(){$('#bUndo').disabled=!hist.undo.length;$('#bRedo').disabled=!hist.redo.length;refreshSel();refreshMats();refreshMsg();renderDelBoxes();
   const p=getPart(sel),ok=p&&!p.deleted;$('#aNone').hidden=!!ok;$('#aSel').hidden=!ok;
   $$('#aTool button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===ui.tool)));$$('#aSel [data-tool]').forEach(s=>s.hidden=s.dataset.tool!==ui.tool);
   $('#aHint').textContent={move:'板をドラッグして動かします。矢印をドラッグすると、その向きだけに動きます。Shift（Alt）キーを押しながらドラッグすると上下に動きます。',stand:'板をクリックして選び、上にしたい面の ▲ をクリックします。',rotate:'色の輪をドラッグするか、角度を数字で入れて回します。'}[ui.tool];}
-function refreshSel(){const p=getPart(sel),ok=p&&!p.deleted&&(ui.mode==='create'||ui.mode==='cut'||ui.mode==='assemble');$('#info').hidden=!ok;if(!ok)return;
-  const d=partDims(p),m=getMat(p.matId);$('#iCode').textContent=p.code;$('#iLabel').textContent=p.label||'';
-  $('#iL').innerHTML=fmt(d.L)+' <small>mm</small>';$('#iW').innerHTML=fmt(d.W)+' <small>mm</small>';$('#iT').innerHTML=fmt(d.T)+' <small>mm</small>';
+function refreshSel(){const p=getPart(sel),ok=p&&!p.deleted&&(ui.mode==='create'||ui.mode==='cut'||ui.mode==='assemble');if(!ok)return;
+  const d=partDims(p),m=getMat(p.matId);
   const ex=[];if(d.slant.length)ex.push('斜めの辺 '+d.slant.map(e=>fmt(e.len)).join('・')+' mm');if(m)ex.push('板材'+m.no+'（'+(KIND[m.kind]||KIND.wood).name+'）から');
-  if(p.rot.some(v=>v))ex.push('角度 X'+fmt(p.rot[0])+'° Y'+fmt(p.rot[1])+'° Z'+fmt(p.rot[2])+'°');const pf=procSummary(p);if(pf)ex.push('加工：'+pf);$('#iX').textContent=ex.join(' ／ ');$('#iCut').hidden=ui.mode==='cut';
+  if(p.rot.some(v=>v))ex.push('角度 X'+fmt(p.rot[0])+'° Y'+fmt(p.rot[1])+'° Z'+fmt(p.rot[2])+'°');const pf=procSummary(p);if(pf)ex.push('加工：'+pf);$('#aInfo').textContent=ex.join(' ／ ');
   $('#aCode').textContent=p.code;setIn('aLabel',p.label||'');$('#aL').textContent=fmt(d.L);$('#aW').textContent=fmt(d.W);$('#aT').textContent=fmt(d.T);
   const b=aabb(p);setIn('aX',b.mn[0]);setIn('aY',b.mn[1]);setIn('aZ',b.mn[2]);
+  const tr=ui.mode==='assemble'?topRef(p):null;$('#aTopRow').hidden=!tr;if(tr){setIn('aTop',tr.d);$('#aTopNote').textContent='板 '+tr.q.code+' の上の辺が基準';}
   ['rX','rY','rZ'].forEach((id,i)=>{setIn(id,p.rot[i]);setIn(id+'n',p.rot[i]);});}
 function refreshMats(){const ul=$('#matList');if(!model.materials.length){ul.innerHTML='<li style="color:var(--muted)">まだありません。</li>';return;}
   ul.innerHTML=model.materials.map(m=>{const ps=model.parts.filter(p=>p.matId===m.id),u=ps.filter(p=>!p.deleted).map(p=>p.code),dl=ps.filter(p=>p.deleted).map(p=>p.code);
@@ -1389,7 +1412,7 @@ function writeCutInputs(){const c=ui.cut;setIn('kKerf',c.kerf);setIn('kPosX',c.p
   const csv=$('#cutSvg'),slot=isE?$('#eSelSlot'):$('#kSvgSlot');if(csv.parentNode!==slot)slot.appendChild(csv);
   $$('#eType button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.e===e.type)));$$('[data-e-for]').forEach(d=>d.hidden=d.dataset.eFor!==e.type);
   $('#eAtRow').hidden=!(e.type==='chamfer'||e.type==='round');setIn('eAng',e.ang);$('#eSide').value=e.side;setIn('eC',e.c);setIn('eR',e.r);$('#eAt').value=e.at;
-  const go=$('#kGo');go.className='btn big mt '+(isE||isH?'pri':'cut');}
+  const go=$('#kGo');go.className='btn big mt '+(isE||isH?'pri':'cut');fitAllNums();}
 function readCutInputs(){const c=ui.cut;c.kerf=Math.max(0,numIn('kKerf',0));c.posX=numIn('kPosX',0);c.fromX=$('#kFromX').value;c.posY=numIn('kPosY',0);c.fromY=$('#kFromY').value;
   c.l1=numIn('kL1',NaN);c.w1=numIn('kW1',NaN);c.l2=numIn('kL2',NaN);c.w2=numIn('kW2',NaN);c.side=$('#kSide').value;c.zoom=$('#kZoom').checked;
   const e=c.edge;e.ang=numIn('eAng',NaN);e.side=$('#eSide').value;e.c=numIn('eC',NaN);e.r=numIn('eR',NaN);e.at=$('#eAt').value;
@@ -1509,7 +1532,7 @@ $$('#kMethod button').forEach(b=>b.addEventListener('click',()=>{ui.cut.method=b
 ['kKerf','kPosX','kFromX','kPosY','kFromY','kL1','kW1','kL2','kW2','kSide','kZoom'].forEach(id=>$('#'+id).addEventListener('input',()=>{readCutInputs();refreshCut();}));
 ['kFromX','kFromY','kSide','kZoom'].forEach(id=>$('#'+id).addEventListener('change',()=>{readCutInputs();refreshCut();}));
 $('#kZoom').addEventListener('change',()=>{const p=cutPart(),r=ui.cut.res;if(!p)return;if($('#kZoom').checked&&r&&!r.err){const s=r.seg,m=[(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2,cutFaceZ(p)],len=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]);
-  const f=Math.min(cam.fov,2*Math.atan(Math.tan(cam.fov/2)*vs.w/vs.h));tweenCam({target:toWorld(p,m),dist:Math.max(len*0.75,90)/Math.sin(f/2)*1.3});}else framePart(p);});
+  const f=Math.min(cam.fov,2*Math.atan(Math.tan(cam.fov/2)*vs.w/vs.h));tweenCam({target:toWorld(p,m),dist:Math.max(len*0.75,90)/(cam.ortho?Math.tan(f/2):Math.sin(f/2))*1.3});}else framePart(p);});
 /* 上から見た図（ドラッグできる） */
 let svgMap=null,svgDrag=null;
 function drawCutSvg(p,res){const svg=$('#cutSvg');if(!p){svg.innerHTML='';return;}const b=polyBBox(p.poly),W=Math.max(220,Math.round(svg.getBoundingClientRect().width)||300),H=190;
@@ -1550,10 +1573,11 @@ $('#cutSvg').addEventListener('pointermove',e=>{if(!svgDrag||!svgMap)return;if(s
 ['pointerup','pointercancel'].forEach(t=>$('#cutSvg').addEventListener(t,()=>{svgDrag=null;}));
 
 /* ================= 3 組み立て ================= */
-$$('#aTool button').forEach(b=>b.addEventListener('click',()=>{ui.tool=b.dataset.t;setHoverFace(null);refreshUI();requestRender();}));
+$$('#aTool button').forEach(b=>b.addEventListener('click',()=>{ui.tool=b.dataset.t;setHoverFace(null);refreshUI();requestRender();fitAllNums();}));
 $('#aLabel').addEventListener('change',()=>{const p=getPart(sel);if(!p)return;beginChange();p.label=$('#aLabel').value.trim().slice(0,20);endChange();});
 ['aX','aY','aZ'].forEach((id,i)=>$('#'+id).addEventListener('change',()=>{const p=getPart(sel);const v=parseFloat($('#'+id).value);if(p&&Number.isFinite(v))moveMinTo(p,i,v);}));
 $('#aFloor').addEventListener('click',()=>{const p=getPart(sel);if(p)moveMinTo(p,2,0);});
+$('#aTop').addEventListener('change',()=>{const p=getPart(sel),r=p&&topRef(p),v=parseFloat($('#aTop').value);if(!r||!Number.isFinite(v))return;beginChange();p.pos[2]+=(r.Q.mx[2]-v)-r.P.mx[2];liftIfBelow(p);endChange();});
 $('#aGrid').addEventListener('change',()=>{ui.gridSnap=+$('#aGrid').value;});
 $('#aMag').addEventListener('change',()=>{ui.magnet=$('#aMag').checked;});
 $('#aAng').addEventListener('change',()=>{ui.angSnap=+$('#aAng').value;['rX','rY','rZ'].forEach(id=>$('#'+id).step=ui.angSnap);});
@@ -1568,9 +1592,8 @@ $('#sShort').addEventListener('click',()=>{const p=getPart(sel);if(!p)return;con
 $('#sFlat').addEventListener('click',()=>{const p=getPart(sel);if(p)standFace(p,'top');});
 $('#sFlip').addEventListener('click',()=>{const p=getPart(sel);if(p)flipPart(p);});
 $('#aDel').addEventListener('click',()=>{if(sel)deletePart(sel);});
-$('#iDel').addEventListener('click',()=>{if(sel)deletePart(sel);});
 const goCut=()=>{const id=sel;setMode('cut');if(id)setCutTarget(id);};
-$('#aCut').addEventListener('click',goCut);$('#iCut').addEventListener('click',goCut);
+$('#aCut').addEventListener('click',goCut);
 $('#showDims').addEventListener('change',()=>{ui.showDims=$('#showDims').checked;requestRender();});
 
 /* ================= 4 材料取り図 ================= */
@@ -1709,7 +1732,7 @@ function holesWorld(){const out=[];for(const p of liveParts()){if(!p.holes||!p.h
   for(const h of p.holes){const z=holeZ(h,p.T),sg=holeSegment(h),top=z[1]>=p.T-1e-9;out.push({p,h,ax,r:h.d/2,len:h.len>0?h.len:0,c0:sg.map(q=>W([q[0],q[1],z[0]])),c1:sg.map(q=>W([q[0],q[1],z[1]])),open:W([h.x,h.y,top?z[1]:z[0]]),openDir:top?ax:V.mul(ax,-1),name:holeName(h)});}}return out;}
 function buildDrawing(kind){kind=kind==='iso'||kind==='ortho'?kind:(ui.draw.kind==='iso'?'iso':'ortho');
   const g=drawGeom(),mt=model.meta,op=ui.draw,PS=op.paper==='A3'?{w:420,h:297}:{w:297,h:210},FR={x:10,y:10,w:PS.w-20,h:PS.h-20},TB={w:132,h:26};TB.x=FR.x+FR.w-TB.w;TB.y=FR.y+FR.h-TB.h;
-  const f2=v=>(Math.round(v*100)/100).toString(),DENS=[1,2,5,10,20,50,100];let den=null,warn='',body='';
+  const f2=v=>(Math.round(v*100)/100).toString(),DENS=[1,1.5,2,2.5,3,4,5,6,10,15,20,25,30,40,50,60,100]/* JIS Z 8314 の推奨尺度と、使ってよい尺度。入るうちでいちばん大きい尺度にする */;let den=null,warn='',body='';
   const pathOf=(segs,X,Y)=>segs.map(s=>'M'+f2(X(s[0]))+' '+f2(Y(s[1]))+'L'+f2(X(s[2]))+' '+f2(Y(s[3]))).join('');
   // 図をおける場所：表題欄の上か、表題欄の左。図はその場所のまん中におく
   const AREAS=[{x0:FR.x+5,x1:FR.x+FR.w-5,y0:FR.y+5,y1:TB.y-5},{x0:FR.x+5,x1:TB.x-5,y0:FR.y+5,y1:FR.y+FR.h-5}];
@@ -1943,13 +1966,12 @@ $('#bUndo').addEventListener('click',undo);$('#bRedo').addEventListener('click',
 /* ================= 視点ボタン ================= */
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.view;if(v==='fit')fitAll();else setView(v);}));
 initViewCube();
-$('#bOrtho').addEventListener('click',()=>{cam.ortho=!cam.ortho;$('#bOrtho').setAttribute('aria-pressed',String(cam.ortho));requestRender();});
 $('#bHelp').addEventListener('click',()=>{const h=$('#help');h.hidden=!h.hidden;$('#bHelp').setAttribute('aria-expanded',String(!h.hidden));});
 
 /* ================= はじめに ================= */
 function boot(){let mode='create';try{const s=localStorage.getItem(LS);if(s){const d=JSON.parse(s),m=sanitize(d&&d.model);if(m){model=m;if(d.show&&typeof d.show==='object')ui.sheet.show=d.show;if(m.parts.some(p=>!p.deleted))mode=['create','cut','assemble','draw','sheet','parts'].includes(d.mode)?d.mode:'assemble';}}}catch(e){}
   writeCutInputs();setMode(mode);updateAutoPos();resize();if(gl){updateCam();fitAll();}}
-const ro=new ResizeObserver(()=>{requestRender();if(ui.mode==='sheet')renderSheet();if(ui.mode==='cut'){const p=cutPart(),r=ui.cut.res;if(p&&r){if(r.edge){drawEdgeSelSvg(p,r);drawEdgeProfSvg(p,r);}else if(r.hole)drawHoleSvg(p,r);else drawCutSvg(p,r);}}});
+const ro=new ResizeObserver(()=>{requestRender();fitAllNums();if(ui.mode==='sheet')renderSheet();if(ui.mode==='cut'){const p=cutPart(),r=ui.cut.res;if(p&&r){if(r.edge){drawEdgeSelSvg(p,r);drawEdgeProfSvg(p,r);}else if(r.hole)drawHoleSvg(p,r);else drawCutSvg(p,r);}}});
 ro.observe($('#stage'));ro.observe($('#panel'));
 new MutationObserver(()=>requestRender()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>requestRender());}catch(e){}
